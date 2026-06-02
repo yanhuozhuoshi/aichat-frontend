@@ -10,6 +10,13 @@ import { ref, watch } from 'vue'
 //GitHub 地址为：https://github.com/markdown-it/markdown-it
 import MarkdownIt from 'markdown-it'
 
+import hljs from 'highlight.js'
+import 'highlight.js/styles/github.css' // 导入 GitHub 风格的高亮样式
+import markdownItHighlightJs from 'markdown-it-highlightjs'
+
+
+
+
 // 定义一个 content 字段，用于父组件传入 markdown 文本
 const props = defineProps({
   content: {
@@ -30,6 +37,15 @@ const md = new MarkdownIt({
   breaks: true,       // 将单个换行符 (\n) 转换为 <br>
   langPrefix: 'language-', // 代码块的语言类名前缀（默认 'language-'）。例如 ```js 会生成 <pre><code class="language-js">
 })
+
+
+// 使用代码高亮插件
+md.use(markdownItHighlightJs, { 
+  hljs,
+  auto: true, // 自动检测语言
+  code: true  // 高亮内联代码
+})
+
 
 // 监听 content 字段，流式更新处理
 watch(() => props.content, (newVal) => {
@@ -129,7 +145,7 @@ watch(() => props.content, (newVal) => {
 }
 
 :deep(pre) {
-  background-color: #f5f5f5;
+  background-color: #fafafa;
   padding: 1em;
   border-radius: 5px;
   overflow-x: auto;
@@ -155,7 +171,7 @@ watch(() => props.content, (newVal) => {
   background-color: transparent;
   padding: 0;
   border-radius: 0;
-  font-family: monospace;
+  /* font-family: monospace; */
   font-weight: normal;
   color: #333;
   display: block;
