@@ -20,8 +20,8 @@
               </div>
             </div>
             <!-- 回复的内容 -->
-            <div class="p-1 max-w-[80%] mb-2">
-              <p>{{ chat.content }}</p>
+            <div class="p-1 mb-2 max-w-[90%]">
+              <StreamMarkdownRender :content="chat.content" />
             </div>
           </div>
         </template>
@@ -66,14 +66,14 @@ import { ref,onBeforeUnmount,nextTick   } from 'vue';
 
 import SvgIcon from '@/components/SvgIcon.vue'
 
+import StreamMarkdownRender from '@/components/StreamMarkdownRender.vue'
+
+
 // 输入的消息
 const message = ref('')
 
-
-
 // textarea 引用
 const textareaRef = ref(null);
-
 
 
 // 自动调整文本域高度
