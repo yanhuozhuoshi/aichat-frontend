@@ -47,6 +47,53 @@ md.use(markdownItHighlightJs, {
 })
 
 
+// 保存默认的代码块渲染规则
+const defaultRender = md.renderer.rules.fence || function(tokens, idx, options, env, renderer) {
+  // 调用默认的渲染函数处理代码块
+  return renderer.renderToken(tokens, idx, options)
+}
+
+// 重写 Markdown 渲染器的代码块渲染规则
+md.renderer.rules.fence = function (tokens, idx, options, env, renderer) {
+  // 获取当前索引对应的 token（代码块）
+  const token = tokens[idx]
+  // 处理语言信息：移除转义字符并去除首尾空格
+  const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
+  let langName = ''
+  
+  // 如果存在语言信息
+  if (info) {
+    // 分割信息字符串
+    const langCode = info.split(/\s+/g)[0] // 取第一个部分作为语言标识，如 ```js 中的 js
+    langName = langCode.toLowerCase() // 转换为小写统一格式
+  }
+  
+  // 使用默认渲染器生成代码块的 HTML 内容
+  const originalContent = defaultRender(tokens, idx, options, env, renderer)
+
+  //console.log('渲染代码块，语言: ', langName)
+  //console.log('原始渲染内容: ', originalContent)
+
+  // 拼装最终的 HTML
+  let finalContent = `<div class="code-block-wrapper">
+      <div class="code-header">
+      `
+
+  // 如果有返回代码块语言信息，需要显示
+  if (langName) {
+    finalContent += `<div class="code-language-label">${langName}</div>`
+  }
+
+  // 返回渲染结果
+  return finalContent += `
+      </div>
+      <div class="code-content">
+        ${originalContent}
+      </div>
+    </div>`
+}
+
+
 // 监听 content 字段，流式更新处理
 watch(() => props.content, (newVal) => {
   if (newVal) {
@@ -149,7 +196,7 @@ watch(() => props.content, (newVal) => {
   padding: 1em;
   border-radius: 5px;
   overflow-x: auto;
-  margin: 1em 0;
+  /* margin: 1em 0; */
   max-width: 100%; /* 确保不超过容器宽度 */
   white-space: pre; /* 保持原始格式 */
   word-wrap: normal; /* 不在单词内部换行 */
@@ -234,4 +281,39 @@ watch(() => props.content, (newVal) => {
 :deep(ol + p) {
   margin-top: 0.7em;
 }
+
+
+/* 代码块包装器样式 */
+:deep(.code-block-wrapper) {
+  margin: 1em 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: #f6f8fa;
+}
+
+/* 代码块头部样式 */
+:deep(.code-header) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f5f5f5;
+  padding: 8px 12px;
+}
+
+/* 语言标签样式 */
+:deep(.code-language-label) {
+    color: rgb(82 82 82);
+    margin-left: 8px;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+/* 代码高亮样式优化 */
+:deep(.hljs) {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+
+
 </style>
